@@ -60,6 +60,7 @@ fun RootScreen(viewModel: ApplicationViewModel) {
     var showEditor by remember { mutableStateOf(false) }
     var editingApp by remember { mutableStateOf<JobApplication?>(null) }
     var editorInitialUrl by remember { mutableStateOf("") }
+    var showSettings by remember { mutableStateOf(false) }
 
     // Inspect clipboard for supported job URLs whenever app resumes
     DisposableEffect(lifecycleOwner) {
@@ -165,7 +166,11 @@ fun RootScreen(viewModel: ApplicationViewModel) {
                     contentPadding = innerPadding
                 )
 
-                RootTab.INSIGHTS -> InsightsPlaceholder(contentPadding = innerPadding)
+                RootTab.INSIGHTS -> InsightsScreen(
+                    state = state,
+                    onOpenSettings = { showSettings = true },
+                    contentPadding = innerPadding
+                )
             }
         }
     }
@@ -189,24 +194,14 @@ fun RootScreen(viewModel: ApplicationViewModel) {
             }
         )
     }
-}
-
-@Composable
-private fun InsightsPlaceholder(contentPadding: PaddingValues) {
-    val colors = ApplyMateTheme.colors
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.canvas)
-            .padding(contentPadding),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text("Insights", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
-            Text("Funnel analytics & settings coming in Phase 3", fontSize = 13.sp, color = colors.textSecondary)
-        }
+    if (showSettings) {
+        SettingsSheet(
+            preferences = state.preferences,
+            applications = state.applications,
+            onUpdatePreferences = viewModel::updatePreferences,
+            onImportApplications = viewModel::importApplications,
+            onResetSampleData = viewModel::resetToDemoData,
+            onDismiss = { showSettings = false }
+        )
     }
 }
