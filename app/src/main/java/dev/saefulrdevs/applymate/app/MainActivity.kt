@@ -4,14 +4,20 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.Text
+import dev.saefulrdevs.applymate.presentation.theme.ApplyMateTheme
+import dev.saefulrdevs.applymate.presentation.ui.RootScreen
 
 class MainActivity : ComponentActivity() {
+    private lateinit var container: AppContainer
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        container = AppContainer(applicationContext)
         setContent {
-            Text("ApplyMate")
+            ApplyMateTheme {
+                RootScreen(viewModel = container.viewModel)
+            }
         }
     }
 }
