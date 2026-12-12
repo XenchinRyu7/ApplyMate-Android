@@ -23,8 +23,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.AlertDialog
@@ -55,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import dev.saefulrdevs.applymate.BuildConfig
 import dev.saefulrdevs.applymate.data.connectors.DataPortability
+import dev.saefulrdevs.applymate.domain.entities.AppThemeMode
 import dev.saefulrdevs.applymate.domain.entities.ApplyMatePreferences
 import dev.saefulrdevs.applymate.domain.entities.FollowUpLanguage
 import dev.saefulrdevs.applymate.domain.entities.JobApplication
@@ -129,6 +133,54 @@ fun SettingsSheet(
                     .padding(bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // Appearance (System / Light / Dark)
+                Column {
+                    SectionHeader("Appearance")
+                    GroupedCard {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AppThemeMode.entries.forEach { mode ->
+                                val selected = preferences.themeMode == mode
+                                val icon = when (mode) {
+                                    AppThemeMode.SYSTEM -> Icons.Rounded.BrightnessAuto
+                                    AppThemeMode.LIGHT -> Icons.Rounded.LightMode
+                                    AppThemeMode.DARK -> Icons.Rounded.DarkMode
+                                }
+                                Surface(
+                                    onClick = { onUpdatePreferences { it.copy(themeMode = mode) } },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (selected) colors.accent.copy(alpha = 0.14f) else colors.chipNeutral,
+                                    border = if (selected) BorderStroke(1.dp, colors.accent.copy(alpha = 0.55f)) else null,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 11.dp, horizontal = 8.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = mode.title,
+                                            tint = if (selected) colors.accent else colors.textSecondary,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                        Text(
+                                            text = mode.title,
+                                            fontSize = 12.sp,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                            color = if (selected) colors.accent else colors.textPrimary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Candidate Profile & Language
                 Column {
                     SectionHeader("Follow-Up Profile")
@@ -281,25 +333,15 @@ fun SettingsSheet(
                 }
 
                 // Footer
-                Column(
+                Text(
+                    text = "ApplyMate v${BuildConfig.VERSION_NAME}",
+                    fontSize = 12.sp,
+                    color = colors.textTertiary,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = "ApplyMate Android v${BuildConfig.VERSION_NAME}",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = colors.textSecondary
-                    )
-                    Text(
-                        text = "Clean Architecture • Jetpack Compose • Local-First",
-                        fontSize = 11.sp,
-                        color = colors.textTertiary
-                    )
-                }
+                        .padding(top = 4.dp)
+                )
             }
         }
     }

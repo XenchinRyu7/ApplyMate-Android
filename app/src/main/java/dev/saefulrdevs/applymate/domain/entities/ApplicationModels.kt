@@ -215,11 +215,19 @@ data class JobApplication(
 }
 
 @Serializable
+enum class AppThemeMode(val title: String) {
+    SYSTEM("System"),
+    LIGHT("Light"),
+    DARK("Dark")
+}
+
+@Serializable
 data class ApplyMatePreferences(
     val followUpThresholdDays: Int = 7,
     val ghostedThresholdDays: Int = 14,
     val defaultFollowUpLanguage: FollowUpLanguage = FollowUpLanguage.INDONESIAN,
-    val candidateName: String = "Saeful"
+    val candidateName: String = "Saeful",
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM
 )
 
 @Serializable
